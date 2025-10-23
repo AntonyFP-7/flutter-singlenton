@@ -1,41 +1,29 @@
-import 'dart:async';
-
 import 'package:estados/models/User.dart';
+import 'package:flutter/material.dart';
 
-class _UserService {
+class UserService with ChangeNotifier {
   // Propiedades del usuario
   User? _user;
+  User get user => _user!;
+  bool get existeUsuario => _user != null ? true : false;
 
-  final StreamController<User> _userStreamController =
-      StreamController<User>.broadcast();
-
-  User? get user => _user;
-
-  bool get existUser => _user != null ? true : false;
-
-  Stream<User> get userStream => _userStreamController.stream;
-
-  void setUser(User user) {
-    _user = user;
-    _userStreamController.add(user);
+  set setUser(User usuario) {
+    _user = usuario;
+    notifyListeners();
   }
 
-  //cambiar edad
   void changeAge(int edad) {
-    if (!existUser) return;
     _user!.edad = edad;
-    _userStreamController.add(_user!);
+    notifyListeners();
   }
 
-  //cambiar nombre
-  void changeName(String nombre) {
-    if (!existUser) return;
-    _user!.nombre = nombre;
+  void addProfession(String profesion) {
+    _user?.profesiones.add(profesion);
+    notifyListeners();
   }
 
-  dispose() {
-    _userStreamController.close();
+  void removerUser() {
+    _user = null;
+    notifyListeners();
   }
 }
-
-final userService = _UserService();

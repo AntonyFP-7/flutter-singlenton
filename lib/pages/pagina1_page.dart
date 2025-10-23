@@ -1,26 +1,27 @@
 import 'package:estados/models/User.dart';
 import 'package:estados/services/user_service.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class Pagina1Page extends StatelessWidget {
   const Pagina1Page({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final userService = Provider.of<UserService>(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Pagina 1')),
-      body: StreamBuilder<User>(
-        stream: userService.userStream,
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const Center(child: Text('No hay informacion del usuario'));
-          }
-
-          final user = snapshot.data!;
-
-          return InformacionBody(user: user);
-        },
+      appBar: AppBar(
+        title: const Text('Pagina 1'),
+        actions: [
+          IconButton(
+            onPressed: userService.removerUser,
+            icon: Icon(Icons.exit_to_app),
+          ),
+        ],
       ),
+      body: userService.existeUsuario
+          ? InformacionBody(user: userService.user)
+          : const Center(child: Text('No hay usuario seleccionado')),
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.navigate_next),
         onPressed: () => Navigator.pushNamed(context, 'pagina2'),
@@ -64,17 +65,19 @@ class InformacionBody extends StatelessWidget {
             style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
           ),
           Divider(),
-          ListTile(
+          /* ListTile(
             leading: Icon(Icons.adb),
             title: Text('Profesion 1'),
             subtitle: Text('Soy un subtitulo'),
             trailing: Icon(Icons.arrow_forward_ios),
-          ),
-          ListTile(
-            leading: Icon(Icons.add_a_photo),
-            title: Text('Profesion 2'),
-            subtitle: Text('Soy un subtitulo'),
-            trailing: Icon(Icons.arrow_forward_ios),
+          ), */
+          ...user.profesiones.map(
+            (profesion) => ListTile(
+              leading: Icon(Icons.adb),
+              title: Text(profesion),
+              subtitle: Text('Soy un subtitulo'),
+              trailing: Icon(Icons.arrow_forward_ios),
+            ),
           ),
         ],
       ),
