@@ -1,27 +1,16 @@
-import 'package:estados/models/User.dart';
-import 'package:estados/services/user_service.dart';
+import 'package:estados/controllers/usuario_controller.dart';
+import 'package:estados/models/user.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class Pagina2Page extends StatelessWidget {
   const Pagina2Page({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final userCtrl = Get.find<UsuarioController>();
     return Scaffold(
-      appBar: AppBar(
-        title: StreamBuilder<User>(
-          stream: userService.userStream,
-          builder: (context, snapshot) {
-            if (!snapshot.hasData) {
-              return const Text('No hay informacion del usuario');
-            }
-
-            final user = snapshot.data!;
-
-            return Text('Usuario: ${user.nombre}, ${user.edad} años');
-          },
-        ),
-      ),
+      appBar: AppBar(title: const Text('Pagina 2')),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -29,12 +18,17 @@ class Pagina2Page extends StatelessWidget {
             MaterialButton(
               onPressed: () {
                 // Acción al presionar el botón
-                userService.setUser(
-                  User(
-                    nombre: 'Juan',
-                    edad: 30,
-                    profesiones: ['Ingeniero', 'Diseñador'],
-                  ),
+                final newUser = User(
+                  nombre: 'Antony',
+                  edad: 29,
+                  profesiones: ['Developer', 'Designer'],
+                );
+                userCtrl.setUser(newUser);
+                Get.snackbar(
+                  'Usuario establecido',
+                  'Se ha creado el usuario ${newUser.nombre}',
+                  snackPosition: SnackPosition.BOTTOM,
+                  backgroundColor: Colors.green.withValues(alpha: 0.1),
                 );
               },
               color: Colors.blue,
@@ -44,7 +38,7 @@ class Pagina2Page extends StatelessWidget {
             MaterialButton(
               onPressed: () {
                 // Acción al presionar el botón
-                userService.changeAge(35);
+                userCtrl.changeAge(20);
               },
               color: Colors.blue,
               child: Text('Cambiar edad'),
@@ -52,9 +46,26 @@ class Pagina2Page extends StatelessWidget {
             MaterialButton(
               onPressed: () {
                 // Acción al presionar el botón
+                userCtrl.addProfession(
+                  "Profecion #${userCtrl.profesionesCount + 1}",
+                );
+                Get.snackbar(
+                  'Profesion agregada',
+                  'Se ha agregado una nueva profesion',
+                  snackPosition: SnackPosition.BOTTOM,
+                );
               },
               color: Colors.blue,
               child: Text('Agregar profesion'),
+            ),
+            MaterialButton(
+              onPressed: () {
+                Get.changeTheme(
+                  Get.isDarkMode ? ThemeData.light() : ThemeData.dark(),
+                );
+              },
+              color: Colors.blue,
+              child: Text("Cambiar tema"),
             ),
           ],
         ),
