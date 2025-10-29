@@ -1,19 +1,21 @@
-import 'package:estados/models/User.dart';
-import 'package:estados/services/user_service.dart';
+import 'package:estados/bloc/usuario/usuario_cubit.dart';
+import 'package:estados/models/user.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class Pagina2Page extends StatelessWidget {
   const Pagina2Page({super.key});
-
   @override
   Widget build(BuildContext context) {
-    final userService = Provider.of<UserService>(context);
+    final userCubit = context.read<UsuarioCubit>();
+
     return Scaffold(
       appBar: AppBar(
-        title: userService.existeUsuario
+        title: /*  userService.existeUsuario
             ? Text('Usuario: ${userService.user.nombre}')
-            : const Text('Pagina 2'),
+            : */ const Text(
+          'Pagina 2',
+        ),
       ),
       body: Center(
         child: Column(
@@ -27,7 +29,7 @@ class Pagina2Page extends StatelessWidget {
                   edad: 30,
                   profesiones: ['Developer', 'Designer'],
                 );
-                userService.setUser = nuevoUsuario;
+               userCubit.seleccionarUsuario(nuevoUsuario);
               },
               color: Colors.blue,
               child: Text('Establecer usuario'),
@@ -36,7 +38,7 @@ class Pagina2Page extends StatelessWidget {
             MaterialButton(
               onPressed: () {
                 // Acción al presionar el botón
-                userService.changeAge(35);
+                userCubit.cambiarEdad(35);
               },
               color: Colors.blue,
               child: Text('Cambiar edad'),
@@ -44,7 +46,7 @@ class Pagina2Page extends StatelessWidget {
             MaterialButton(
               onPressed: () {
                 // Acción al presionar el botón
-                userService.addProfession('Architect');
+                userCubit.addProfesion();
               },
               color: Colors.blue,
               child: Text('Agregar profesion'),

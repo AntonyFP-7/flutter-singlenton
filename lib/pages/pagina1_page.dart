@@ -1,31 +1,50 @@
-import 'package:estados/models/User.dart';
-import 'package:estados/services/user_service.dart';
+import 'package:estados/bloc/usuario/usuario_cubit.dart';
+import 'package:estados/models/user.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class Pagina1Page extends StatelessWidget {
   const Pagina1Page({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final userService = Provider.of<UserService>(context);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Pagina 1'),
         actions: [
           IconButton(
-            onPressed: userService.removerUser,
-            icon: Icon(Icons.exit_to_app),
+            icon: const Icon(Icons.exit_to_app),
+            onPressed: () {
+              context.read<UsuarioCubit>().borrarUsuario();
+            },
           ),
         ],
       ),
-      body: userService.existeUsuario
-          ? InformacionBody(user: userService.user)
-          : const Center(child: Text('No hay usuario seleccionado')),
+      body: BodyScaffold(),
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.navigate_next),
         onPressed: () => Navigator.pushNamed(context, 'pagina2'),
       ),
+    );
+  }
+}
+
+class BodyScaffold extends StatelessWidget {
+  const BodyScaffold({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<UsuarioCubit, UsuarioState>(
+      builder: (context, state) {
+        switch (state) {
+          case UsuarioInitial():
+            return const Center(child: Text('No hay usuario seleccionado'));
+          case UsuarioActivo():
+            return InformacionBody(user: state.user);
+          default:
+            return const Center(child: Text('Estado no reconocido'));
+        }
+      },
     );
   }
 }
